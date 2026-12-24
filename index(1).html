@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Form Penilaian 5R Internal - Starchless</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #e8eff7;
+      --accent: #0f766e;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .toolbar-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn-label {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: var(--primary);
+      transition: opacity 0.15s;
+    }
+
+    button:hover, .btn-label:hover { opacity: 0.9; }
+    button.btn-pdf { background: #16a34a; color: #fff; }
+    button.btn-danger { background: #dc2626; color: #fff; }
+    button.btn-secondary { background: #e2e8f0; color: #0f172a; }
+
+    .container {
+      max-width: 1280px;
+      margin: 18px auto;
+      padding: 0 14px 40px;
+    }
+
+    .sheet {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+    }
+
+    .form-header-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 10px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea { resize: vertical; min-height: 54px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 7px;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .photo-box {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .photo-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .photo-controls label {
+      background: #f1f5f9;
+      border: 1px dashed #64748b;
+      color: #0f172a;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .photo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .photo-item {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(220,38,38,0.9);
+      color: #fff;
+      font-size: 11px;
+      justify-content: center;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .cat-banner {
+      font-weight: 800;
+      text-align: center;
+      padding: 8px;
+      border-radius: 4px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .note-box {
+      background: #fef9c3;
+      border: 1px solid #eab308;
+      color: #713f12;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .sign-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .sign-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .sign-space {
+      height: 64px;
+      border-bottom: 1px dashed #94a3b8;
+      margin: 10px 0;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      color: #bbf7d0;
+    }
+
+    @media print {
+      .toolbar, .no-print, .photo-controls, .photo-del { display: none !important; }
+      body { background: #fff; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .sheet { border: none; box-shadow: none; padding: 0; }
+      input, select, textarea {
+        border: none;
+        background: transparent;
+        padding: 0;
+        appearance: none;
+      }
+      .photo-item { width: 95px; height: 95px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <div class="toolbar-title">PENILAIAN 5R STARCHLESS</div>
+      <div class="status-msg" id="saveStatus">Tersimpan otomatis di browser</div>
+    </div>
+    <div class="toolbar-actions">
+      <button class="no-print" onclick="addRow()">+ Tambah Item</button>
+      <button class="btn-pdf no-print" onclick="downloadPDF()">Download PDF</button>
+      <button class="btn-secondary no-print" onclick="exportJSON()">Export JSON</button>
+      <label class="btn-label btn-secondary no-print">
+        Import JSON
+        <input type="file" accept="application/json" style="display:none" onchange="importJSON(event)" />
+      </label>
+      <button class="btn-danger no-print" onclick="resetDefault()">Reset Excel</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="sheet" id="pdfContent">
+      <div class="form-header-title">FORM PENILAIAN 5R INTERNAL</div>
+
+      <div class="meta-grid">
+        <div class="field">
+          <label>Area</label>
+          <input type="text" id="area" oninput="saveState()" />
+        </div>
+        <div class="field">
+          <label>Departemen</label>
+          <input type="text" id="departemen" oninput="saveState()" />
+        </div>
+        <div class="field">
+          <label>Auditor</label>
+          <input type="text" id="auditor" oninput="saveState()" />
+        </div>
+        <div class="field">
+          <label>Supervisor / PIC</label>
+          <input type="text" id="supervisor" oninput="saveState()" />
+        </div>
+        <div class="field">
+          <label>Shift</label>
+          <input type="text" id="shift" oninput="saveState()" />
+        </div>
+        <div class="field">
+          <label>Tanggal Audit</label>
+          <input type="date" id="tanggalAudit" oninput="saveState()" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="auditTable">
+          <thead>
+            <tr>
+              <th style="width:44px">No</th>
+              <th style="width:92px">5R</th>
+              <th style="min-width:210px">Kriteria Audit</th>
+              <th style="width:76px">Skor (0-5)</th>
+              <th style="min-width:150px">Temuan Audit</th>
+              <th style="width:110px">PIC</th>
+              <th style="width:128px">Target Selesai</th>
+              <th style="width:112px">Status</th>
+              <th style="min-width:230px">Catatan &amp; Foto</th>
+              <th class="no-print" style="width:52px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        Catatan: Skor 0–5. Item dengan skor ≤ 2 disarankan dibuatkan corrective action.
+      </div>
+
+      <div class="bottom-grid">
+        <div>
+          <div class="section-title">Rekap Nilai</div>
+          <table>
+            <thead>
+              <tr>
+                <th>5R</th>
+                <th>Maks.</th>
+                <th>Nilai</th>
+                <th>Persentase</th>
+              </tr>
+            </thead>
+            <tbody id="rekapBody"></tbody>
+          </table>
+        </div>
+
+        <div>
+          <div class="section-title">Acuan Kategori Hasil</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Persentase</th>
+                <th>Kategori Hasil</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>90 - 100%</td><td>Excellent</td><td>Sangat baik, standar terpenuhi dan konsisten</td></tr>
+              <tr><td>80 - 89%</td><td>Good</td><td>Baik, hanya ada sedikit improvement</td></tr>
+              <tr><td>70 - 79%</td><td>Cukup</td><td>Memenuhi sebagian besar standar, perlu perbaikan</td></tr>
+              <tr><td>60 - 69%</td><td>Perlu Improvement</td><td>Banyak temuan yang harus ditindaklanjuti</td></tr>
+              <tr><td>&lt; 60%</td><td>Tidak Memenuhi</td><td>Tidak memenuhi standar, perlu tindakan segera</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sign-grid">
+        <div class="sign-card">
+          <div><strong>Auditor</strong></div>
+          <div class="sign-space"></div>
+          <input type="text" id="signAuditor" placeholder="Nama Auditor" oninput="saveState()" />
+        </div>
+        <div class="sign-card">
+          <div><strong>PIC Area</strong></div>
+          <div class="sign-space"></div>
+          <input type="text" id="signPic" placeholder="Nama PIC Area" oninput="saveState()" />
+        </div>
+        <div class="sign-card">
+          <div><strong>Assistant Manager</strong></div>
+          <div class="sign-space"></div>
+          <input type="text" id="signMgr" placeholder="Nama Assistant Manager" oninput="saveState()" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "PENILAIAN_5R_STARCHLESS_V1";
+
+    const DEFAULT_ITEMS = [
+      ["RINGKAS", "Barang yang tidak diperlukan tidak berada di area kerja", 4],
+      ["RINGKAS", "Material/peralatan berlebih sudah dipilah atau diberi tanda", 4],
+      ["RINGKAS", "Barang rusak/obsolete dipisahkan dan ditindaklanjuti", 4],
+      ["RINGKAS", "Area kerja, jalur dan akses bebas dari barang tidak perlu", 4],
+      ["RINGKAS", "Dokumen/media yang tidak diperlukan sudah disingkirkan", 4],
+      ["RAPI", "Setiap barang memiliki lokasi penyimpanan yang jelas", 4],
+      ["RAPI", "Rak, material dan peralatan memiliki label/identitas", 3],
+      ["RAPI", "Peralatan mudah diambil dan dikembalikan ke tempatnya", 4],
+      ["RAPI", "FIFO/FEFO atau sistem penyimpanan yang berlaku diterapkan", 4],
+      ["RESIK", "Lantai dan area kerja bersih dari kotoran/tumpahan", 4],
+      ["RESIK", "Mesin dan peralatan bersih", 4],
+      ["RESIK", "Tempat sampah/scrap tersedia dan tertata", 4],
+      ["RESIK", "Jadwal dan standar cleaning dijalankan", 4],
+      ["RESIK", "Sumber kotoran/kebocoran ditangani sampai akar masalah", 4],
+      ["RAWAT", "Standar 5R tersedia dan mudah dipahami", 4],
+      ["RAWAT", "Checklist/pemeriksaan rutin tersedia dan dijalankan", 4],
+      ["RAWAT", "Standar tetap terjaga antar shift/periode", 4],
+      ["RAWAT", "Temuan audit sebelumnya sudah dikendalikan", 4],
+      ["RAJIN", "Karyawan menjalankan standar 5R tanpa selalu diingatkan", 4],
+      ["RAJIN", "SOP/peraturan area dipatuhi", 4],
+      ["RAJIN", "Audit 5R dilakukan sesuai jadwal", 4],
+      ["RAJIN", "Ada tindakan improvement/kaizen 5R", 4],
+      ["RAJIN", "Temuan audit ditindaklanjuti sampai closed", 4]
+    ];
+
+    function createDefaultState() {
+      return {
+        meta: {
+          area: "Starchless",
+          departemen: "Processing",
+          auditor: "Dede Ahmad Fajri",
+          supervisor: "",
+          shift: "1",
+          tanggalAudit: "2026-10-01"
+        },
+        items: DEFAULT_ITEMS.map(([r5, kriteria, skor], idx) => ({
+          no: idx + 1,
+          r5,
+          kriteria,
+          skor,
+          temuan: "",
+          pic: "",
+          target: "",
+          status: "",
+          catatan: "",
+          photos: []
+        })),
+        signs: { auditor: "", pic: "", mgr: "" }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createDefaultState();
+    }
+
+    function saveState() {
+      state.meta = {
+        area: document.getElementById("area").value,
+        departemen: document.getElementById("departemen").value,
+        auditor: document.getElementById("auditor").value,
+        supervisor: document.getElementById("supervisor").value,
+        shift: document.getElementById("shift").value,
+        tanggalAudit: document.getElementById("tanggalAudit").value
+      };
+      state.signs = {
+        auditor: document.getElementById("signAuditor").value,
+        pic: document.getElementById("signPic").value,
+        mgr: document.getElementById("signMgr").value
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById("saveStatus").textContent =
+          "Tersimpan otomatis (" + new Date().toLocaleTimeString("id-ID") + ")";
+      } catch (e) {
+        document.getElementById("saveStatus").textContent =
+          "Peringatan: ukuran foto melebihi batas localStorage, gunakan Export JSON.";
+      }
+      renderRekap();
+    }
+
+    function renderAll() {
+      document.getElementById("area").value = state.meta.area || "";
+      document.getElementById("departemen").value = state.meta.departemen || "";
+      document.getElementById("auditor").value = state.meta.auditor || "";
+      document.getElementById("supervisor").value = state.meta.supervisor || "";
+      document.getElementById("shift").value = state.meta.shift || "";
+      document.getElementById("tanggalAudit").value = state.meta.tanggalAudit || "";
+
+      document.getElementById("signAuditor").value = state.signs?.auditor || "";
+      document.getElementById("signPic").value = state.signs?.pic || "";
+      document.getElementById("signMgr").value = state.signs?.mgr || "";
+
+      const tbody = document.getElementById("auditBody");
+      tbody.innerHTML = "";
+
+      state.items.forEach((item, idx) => {
+        item.no = idx + 1;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-align:center;font-weight:700">${item.no}</td>
+          <td>
+            <select onchange="updateItem(${idx}, 'r5', this.value)">
+              ${["RINGKAS","RAPI","RESIK","RAWAT","RAJIN"].map(k =>
+                `<option value="${k}" ${item.r5===k?"selected":""}>${k}</option>`
+              ).join("")}
+            </select>
+          </td>
+          <td><textarea onchange="updateItem(${idx}, 'kriteria', this.value)">${escapeHtml(item.kriteria)}</textarea></td>
+          <td>
+            <input type="number" min="0" max="5" step="1" value="${item.skor ?? ""}"
+              oninput="updateItem(${idx}, 'skor', clampScore(this.value))" />
+          </td>
+          <td><textarea onchange="updateItem(${idx}, 'temuan', this.value)">${escapeHtml(item.temuan)}</textarea></td>
+          <td><input type="text" value="${escapeHtml(item.pic)}" oninput="updateItem(${idx}, 'pic', this.value)" /></td>
+          <td><input type="date" value="${escapeHtml(item.target)}" oninput="updateItem(${idx}, 'target', this.value)" /></td>
+          <td>
+            <select onchange="updateItem(${idx}, 'status', this.value)">
+              <option value="" ${!item.status?"selected":""}>-</option>
+              <option value="Open" ${item.status==="Open"?"selected":""}>Open</option>
+              <option value="On Progress" ${item.status==="On Progress"?"selected":""}>On Progress</option>
+              <option value="Closed" ${item.status==="Closed"?"selected":""}>Closed</option>
+            </select>
+          </td>
+          <td>
+            <textarea placeholder="Tulis catatan..." oninput="updateItem(${idx}, 'catatan', this.value)">${escapeHtml(item.catatan)}</textarea>
+            <div class="photo-box">
+              <div class="photo-controls">
+                <label>+ Foto/Gambar
+                  <input type="file" accept="image/*" multiple style="display:none" onchange="handlePhotos(${idx}, event)" />
+                </label>
+                <label>Kamera
+                  <input type="file" accept="image/*" capture="environment" style="display:none" onchange="handlePhotos(${idx}, event)" />
+                </label>
+              </div>
+              <div class="photo-grid">
+                ${(item.photos || []).map((src, pIdx) => `
+                  <div class="photo-item">
+                    <img src="${src}" alt="Foto catatan ${item.no}" />
+                    <button type="button" class="photo-del" onclick="removePhoto(${idx}, ${pIdx})">×</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </td>
+          <td class="no-print" style="text-align:center">
+            <button type="button" class="btn-danger" style="padding:4px 7px" onclick="removeRow(${idx})">×</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      renderRekap();
+    }
+
+    function clampScore(v) {
+      if (v === "") return "";
+      const n = Number(v);
+      if (Number.isNaN(n)) return 0;
+      return Math.max(0, Math.min(5, n));
+    }
+
+    function updateItem(idx, field, val) {
+      state.items[idx][field] = val;
+      saveState();
+    }
+
+    function addRow() {
+      state.items.push({
+        no: state.items.length + 1,
+        r5: "RINGKAS",
+        kriteria: "",
+        skor: 0,
+        temuan: "",
+        pic: "",
+        target: "",
+        status: "",
+        catatan: "",
+        photos: []
+      });
+      saveState();
+      renderAll();
+    }
+
+    function removeRow(idx) {
+      if (!confirm("Hapus baris kriteria ini?")) return;
+      state.items.splice(idx, 1);
+      saveState();
+      renderAll();
+    }
+
+    function handlePhotos(idx, event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => compressImage(file, 900, 0.72, dataUrl => {
+        state.items[idx].photos = state.items[idx].photos || [];
+        state.items[idx].photos.push(dataUrl);
+        saveState();
+        renderAll();
+      }));
+      event.target.value = "";
+    }
+
+    function compressImage(file, maxDim, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto(itemIdx, photoIdx) {
+      state.items[itemIdx].photos.splice(photoIdx, 1);
+      saveState();
+      renderAll();
+    }
+
+    function renderRekap() {
+      const cats = [
+        ["RINGKAS", "Ringkas"],
+        ["RAPI", "Rapi"],
+        ["RESIK", "Resik"],
+        ["RAWAT", "Rawat"],
+        ["RAJIN", "Rajin"]
+      ];
+
+      let totalMax = 0;
+      let totalScore = 0;
+      const rows = cats.map(([key, label]) => {
+        const group = state.items.filter(i => i.r5 === key);
+        const maks = group.length * 5;
+        const nilai = group.reduce((acc, i) => acc + (Number(i.skor) || 0), 0);
+        const pct = maks > 0 ? nilai / maks : 0;
+        totalMax += maks;
+        totalScore += nilai;
+        return `
+          <tr>
+            <td><strong>${label}</strong></td>
+            <td style="text-align:center">${maks}</td>
+            <td style="text-align:center">${nilai}</td>
+            <td style="text-align:center">${(pct * 100).toFixed(1)}%</td>
+          </tr>
+        `;
+      });
+
+      const totalPct = totalMax > 0 ? totalScore / totalMax : 0;
+      let kategori = "TIDAK MEMENUHI";
+      if (totalPct >= 0.9) kategori = "EXCELLENT";
+      else if (totalPct >= 0.8) kategori = "GOOD";
+      else if (totalPct >= 0.7) kategori = "CUKUP";
+      else if (totalPct >= 0.6) kategori = "PERLU IMPROVEMENT";
+
+      rows.push(`
+        <tr style="background:#f1f5f9;font-weight:700">
+          <td>TOTAL</td>
+          <td style="text-align:center">${totalMax}</td>
+          <td style="text-align:center">${totalScore}</td>
+          <td style="text-align:center">${(totalPct * 100).toFixed(1)}%</td>
+        </tr>
+        <tr>
+          <td><strong>KATEGORI</strong></td>
+          <td colspan="3"><div class="cat-banner">${kategori}</div></td>
+        </tr>
+      `);
+
+      document.getElementById("rekapBody").innerHTML = rows.join("");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `penilaian-5r-starchless-${state.meta.tanggalAudit || "draft"}.json`;
+      a.click();
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          state = JSON.parse(e.target.result);
+          saveState();
+          renderAll();
+        } catch {
+          alert("File JSON tidak valid.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDefault() {
+      if (!confirm("Kembalikan semua data ke default Excel?")) return;
+      state = createDefaultState();
+      saveState();
+      renderAll();
+    }
+
+    function downloadPDF() {
+      const element = document.getElementById("pdfContent");
+      const filename = `Penilaian-5R-Starchless-${state.meta.tanggalAudit || "export"}.pdf`;
+
+      if (typeof html2pdf !== "undefined") {
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename,
+          image: { type: "jpeg", quality: 0.92 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: "mm", format: "a4", orientation: "landscape" },
+          pagebreak: { mode: ["css", "legacy"] }
+        };
+        html2pdf().set(opt).from(element).save();
+      } else {
+        window.print();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
